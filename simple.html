@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Houssem Hnainia · Vue simple</title>
+  <meta name="description" content="Houssem Hnainia : projets, compétences, certificats, formation et langues.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var t = null; try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (!t) t = "dark";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { display: block; }
+    .page { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin-top: 24px !important; margin-bottom: 24px !important; box-shadow: var(--shadow); }
+    .page { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    .page header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .page h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+    .page h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 36px 0 12px; }
+    .page h3 { margin: 0 0 4px; font-size: 17px; }
+    .page p { margin: 0 0 8px; }
+    .muted { color: var(--muted); }
+    .proj { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .proj:last-child { border-bottom: 0; }
+    .proj ul { margin: 6px 0; padding-left: 18px; color: var(--text); }
+    .proj img { width: 100%; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
+    .tech { font-size: 13px; color: var(--muted); }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cert { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .cert img { width: 100%; border: 1px solid var(--border); border-radius: 6px; }
+    @media (max-width: 560px) { .cert { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } dt { margin-top: 8px; } }
+  </style>
+</head>
+<body>
+  <div class="page" id="page"></div>
+  <div id="config-errors" class="config-errors" hidden></div>
+  <script src="data/profile.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/validate.js"></script>
+  <script>
+  (function () {
+    const P = window.PROFILE;
+    const errs = validateProfile(P);
+    if (errs.length) {
+      const b = document.getElementById("config-errors");
+      b.innerHTML = "<strong>data/profile.js has a problem:</strong><ul>" + errs.map((e) => "<li>" + e.replace(/</g, "&lt;") + "</li>").join("") + "</ul>";
+      b.hidden = false;
+      if (!P) return;
+    }
+    const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    function render() {
+      const l = I18N.lang, pk = (f) => I18N.pick(f, l), T = (fr, en) => (l === "en" ? en : fr);
+      const id = P.identity;
+      const skillName = (sid) => (P.skills.find((s) => s.id === sid) || {}).name || sid;
+      let h = `<header><div><h1>${esc(id.name)}</h1><p class="muted">${esc(pk(id.headline))} · ${esc(id.location)}</p><p>${esc(pk(id.status))}</p></div>
+        <nav class="actions"><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="${l === "fr"}">FR</button><button type="button" data-lang="en" aria-pressed="${l === "en"}">EN</button></div>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="${document.documentElement.dataset.theme === "dark" ? T("Passer en mode clair", "Switch to light mode") : T("Passer en mode sombre", "Switch to dark mode")}">
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+        <a href="index.html">${T("← Carte et assistant", "← Map and assistant")}</a>
+        <a href="${esc(id.github)}" target="_blank" rel="noopener">GitHub</a>
+        ${id.linkedin ? `<a href="${esc(id.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}
+        ${id.cvPublic ? `<a href="${esc(id.cvPublic)}" download>${T("CV", "CV")}</a>` : ""}</nav></header>`;
+      h += `<h2>${T("À propos", "About")}</h2><p>${esc(pk(P.about))}</p>`;
+      if (pk(P.pfeGoals)) h += `<p>${esc(pk(P.pfeGoals))}</p>`;
+      h += `<h2>${T("Projets", "Projects")}</h2>`;
+      P.projects.forEach((x) => {
+        const hl = pk(x.highlights) || [];
+        h += `<article class="proj"><h3>${x.repo ? `<a href="${esc(x.repo)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</h3>
+          <p>${esc(pk(x.details) || pk(x.summary))}</p>${hl.length ? "<ul>" + hl.map((s) => `<li>${esc(s)}</li>`).join("") + "</ul>" : ""}
+          <p class="tech">${(x.skills || []).map((s) => esc(skillName(s))).join(" · ")}</p>
+          ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy" onerror="this.remove()">` : ""}</article>`;
+      });
+      h += `<h2>${T("Compétences", "Skills")}</h2><dl>`;
+      Object.keys(P.categories).forEach((c) => {
+        const s = P.skills.filter((x) => x.category === c);
+        if (s.length) h += `<dt>${esc(pk(P.categories[c]))}</dt><dd>${s.map((x) => esc(x.name)).join(", ")}</dd>`;
+      });
+      h += `</dl><h2>${T("Certificats", "Certificates")}</h2>`;
+      P.certificates.forEach((c) => {
+        h += `<div class="cert">${c.image ? `<a href="${esc(c.image)}" target="_blank"><img src="${esc(c.image)}" alt="${esc(pk(c.title))}" loading="lazy"></a>` : "<span></span>"}
+          <div><h3>${esc(pk(c.title))}</h3><p class="muted">${esc(c.issuer)} · ${esc(c.date)}</p><p>${esc(pk(c.covered))}</p></div></div>`;
+      });
+      h += `<h2>${T("Formation", "Education")}</h2>`;
+      P.education.forEach((e) => { h += `<p><strong>${esc(pk(e.degree))}</strong><br>${esc(e.school)} · ${esc(pk(e.status))}</p>`; });
+      h += `<h2>${T("Langues", "Languages")}</h2><dl>`;
+      P.languages.forEach((x) => { h += `<dt>${esc(pk(x.name))}</dt><dd>${esc(pk(x.level))}</dd>`; });
+      h += `</dl>`;
+      document.getElementById("page").innerHTML = h;
+      document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => I18N.set(b.dataset.lang)));
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        render();
+      });
+    }
+    I18N.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>
